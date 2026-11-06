@@ -47,18 +47,11 @@ name what a fresh start drops: "WORK-REPORT.md may belong to other work (*Add re
 Self-activated: fold this into the one-sentence offer. On "start new", write from this session alone; skip the rest of
 this step.
 
-Otherwise extend, never regenerate: carry *Problem → Solution* and *Abandoned* entries with tags unchanged, widen the
-*Goal* if this session did, and disposition every carried follow-up (dropping keeps the report bounded across resumed
-sessions):
-
-| Carried follow-up | Where it goes |
-| ----------------- | ------------- |
-| Done, after a changed course, a fork taken, or a check the diff cannot show (pipeline run inspected, email sent, console flag toggled) | *Problem → Solution* |
-| Done, what it took recoverable from the diff | dropped, no trace |
-| Rejected after evaluation | *Abandoned*, tagged `[considered]` |
-| Dismissed by the user, or by a rule the user set (Step 4, *Abandoned*) | *Abandoned*, tagged `[ignored]` |
-| Still open | kept verbatim |
-| Obsolete, goal moved | dropped, no trace |
+Otherwise extend, never regenerate: carry *Problem → Solution* and *Abandoned* entries with tags unchanged, except a
+*Problem → Solution* entry whose solution this session reverted or found not working: its solution becomes an
+*Abandoned* `[tried]` entry and its problem a Step 4 open item. Widen the
+*Goal* if this session did, and carried follow-ups become Step 4 open items; their disposition keeps the report bounded
+across resumed sessions.
 
 ## Step 3 - Offer the gitignore entry (first run in a repo only)
 
@@ -76,6 +69,40 @@ Keep the leading slash: it anchors to the tree root, so a same-named file deeper
 every worktree.
 
 ## Step 4 - Compose the report
+
+**List open items first:** every open item from recall and from the session's record, checking each source below.
+
+- Recall: everything you know is still open, including items no file or message spells out, and every attempt
+  reverted, denied or not working.
+- Your own messages: each question the user left unanswered, each item you flagged for their attention, each "next",
+  "later" or "after X".
+- Review output (subagent, skill or human): findings marked deferred, minor, optional or "leave", and anything the
+  reviewer declined to judge or called out of scope.
+- Files the session wrote to track work (ledgers, plans, task reports, decision or contradiction lists): open, deferred
+  or parked lines, and each file the work has since made stale, as the work to update it.
+- Leftovers the session created: temporary or untracked files, scratch workspaces, local-only config or links,
+  workarounds applied by hand, each as the decision to keep or remove it.
+- The existing report's follow-ups, and the problem of each carried entry whose solution this session reverted or found
+  not working (Step 2).
+
+Check tracking files and leftovers in every repository and working tree the session touched, not only the one holding
+the report. Never list shipping steps
+(commit, push, PR, merge, tag, release): they are the user's move, even if the session ends uncommitted. Viable
+approaches not chosen at a choice are not open items: they leave no trace, and if the chosen one fails, the next session
+re-evaluates from scratch.
+
+Give each open item exactly one row, the first that matches; the report is finished when every open item has one. Done
+means finished, with any fork the user owns (scope, public behaviour, anything hard to undo) confirmed by the user:
+
+| Open item | Where it goes |
+| --------- | ------------- |
+| Dismissed by the user, or by a rule the user set (*Abandoned* below) | *Abandoned*, tagged `[ignored]`; cite the ticket or doc if one records the decision |
+| Attempt reverted, denied or not working | *Abandoned*, tagged `[tried]` |
+| Done, and passes the *Problem → Solution* entry test below | *Problem → Solution* |
+| Done, and fails that test | dropped, no trace |
+| Rejected after evaluation (accepted risk, platform out of scope), by you or by a reviewer's "leave" | *Abandoned*, tagged `[considered]` |
+| Obsolete: the goal itself changed, nothing of it left on disk | dropped, no trace |
+| Still open: deferred ("not now", "later"), unanswered, met with silence, nobody evaluated it, or a fork the user owns awaiting confirmation | *Follow-ups*, a carried one kept verbatim, the fork as `[question]`; cite the ticket or doc if one tracks it |
 
 Only what the diff cannot show: intent, reasoning, verification, next steps. Never restate commits or changed files.
 Reference artifacts (PR/issue URLs, file paths, ADRs), never paste them. Never reproduce the value of an API key,
@@ -96,14 +123,14 @@ these lines and their fallback values:
 Then five `##` headings, in order, each always present, `- none` under an empty one:
 
 - **Goal** - what this work set out to do.
-- **Problem → Solution** - numbered list. Entry when: a first attempt failed and you changed course; you took a real
-  fork (≥2 viable options); or a follow-up the report already listed was finished (by anyone, this session included)
-  and closing it is not recoverable from the diff or was itself a fork. Record problem and working approach, or fork
-  and why. A finished follow-up failing this test just leaves *Follow-ups*. Fold verification the diff, PR and CI
+- **Problem → Solution** - numbered list. Entry when an open item was finished (by anyone, this session
+  included) and the diff cannot fully show it: you chose between ≥2 viable approaches; or
+  the work happened outside the repo (an email sent, a console flag toggled). Record the decision and why the chosen
+  approach won, or the work outside the repo and its result. A failed attempt is never an entry, only *Abandoned* `[tried]`. Fold
+  verification the diff, PR and CI
   cannot show (retry path clicked through with the proxy down, a pipeline run inspected) into the **Solution** it
   verifies; when the verified work has no entry, the check is its own entry (**Problem** = what needed proving,
-  **Solution** = the check and its result). A green test run is not an entry. Each changed course is its own entry,
-  even inside a larger fix, and the failed attempt also goes to *Abandoned* as `[tried]`. Entry shape:
+  **Solution** = the check and its result). A green test run is not an entry. Entry shape:
 
   ```text
   1.
@@ -113,19 +140,12 @@ Then five `##` headings, in order, each always present, `- none` under an empty 
 
 - **Follow-ups** - flat list of what the next session or reviewer picks up, each tagged:
   - `[question]` - unresolved decision or unknown, phrased as a question.
-  - `[action]` - concrete work, imperative. Believed working but never exercised = `[action]` naming the settling
+  - `[action]` - concrete work, imperative, stating the outcome (`[action] Add regression tests for the retry path`),
+    never the tool (`[action] Run /test-writer`). Believed working but never exercised = `[action]` naming the settling
     check. Valid with no owner.
-
-  Never here:
-
-  - Gap already decided against (accepted risk, platform out of scope): *Abandoned* `[considered]`, or `[ignored]` if
-    the user, or a rule the user set, dismissed it.
-  - Shipping (commit, push, PR, merge, tag, release): the user's move, even if the session ends uncommitted.
-  - Invoking a skill or slash-command: state the outcome (`[action] Add regression tests for the retry path`), never
-    the tool (`[action] Run /test-writer`).
 - **Suggested skills** - means for an outcome-only follow-up. List a skill only if it advances an `[action]` item, as
   `/skill - which follow-up it advances`.
-- **Abandoned** - what the next agent should not re-walk: dropped approaches, and carried follow-ups later rejected.
+- **Abandoned** - what the next agent should not re-walk: dropped approaches, and open items later rejected or dismissed.
   Numbered, one sentence plus reason:
 
   ```text
@@ -144,8 +164,7 @@ Then five `##` headings, in order, each always present, `- none` under an empty 
   - Carried from the existing report.
 
   A rule you cannot cite, a skill's default the user never confirmed, or your own rejection is `[considered]` with your
-  reason. Silence, an unanswered `[question]`, or a deferral ("not now", "later") keeps it in *Follow-ups*; a deferral a
-  ticket or doc already records gets no entry. Never invent the user's reason or rule.
+  reason. Never invent the user's reason or rule.
 
   The user lifts `[ignored]` by asking for that work again, or by changing or withdrawing the rule, which lifts every
   entry citing it. Reopen check: when a defect or failure this session shares a root cause or failing scenario with an
@@ -166,8 +185,8 @@ Make the CSV export survive a dropped connection by retrying failed chunk upload
 ## Problem → Solution
 
 1.
-    - **Problem:** Retrying the whole export duplicated rows already written.
-    - **Solution:** Retry per chunk with an idempotency key; verified by killing the proxy mid-export and diffing the output.
+    - **Problem:** Retry the whole export, or each chunk?
+    - **Solution:** Each chunk, with an idempotency key: a whole-export retry rewrites rows already written. Verified by killing the proxy mid-export and diffing the output.
 
 ## Follow-ups
 
