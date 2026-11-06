@@ -4,7 +4,7 @@ A Claude skill that writes `WORK-REPORT.md` at your working tree's root, summari
 
 One report per working tree, overwritten each run, so a job resumed across three days still leaves one current report. Works in a worktree, the main checkout, a plain clone, or a directory outside git.
 
-It records what the diff can't show - intent, reasoning, what was verified, what's left - and references artifacts (PRs, ADRs, file paths) instead of duplicating them. Secrets (API keys, passwords, tokens, credentials, PII) are noted by name and location, never by value.
+It records what the diff can't show - intent, reasoning, what was verified, what's left - and references artifacts instead of duplicating them. Secrets are noted by name and location, never by value.
 
 ## Install
 
@@ -27,9 +27,43 @@ npx skills add https://github.com/pilniczek/dev-skills --skill work-report
 
 **Goal**, **Problem → Solution**, **Follow-ups**, **Suggested skills**, and **Abandoned**, each always present (`- none` when empty). What belongs in each: [Step 4 of SKILL.md](SKILL.md#step-4---compose-the-report).
 
+Example:
+
+```markdown
+# Work report
+
+- **branch:** feat/export-retry
+- **session id:** 3f1c9a2e-7b44-4d0e-9c1a-5e8f2b6d7a10
+
+## Goal
+
+Make the CSV export survive a dropped connection by retrying failed chunk uploads.
+
+## Problem → Solution
+
+1.
+    - **Problem:** Retry the whole export, or each chunk?
+    - **Solution:** Each chunk, with an idempotency key: a whole-export retry rewrites rows already written. Verified by killing the proxy mid-export and diffing the output.
+
+## Follow-ups
+
+- [question] Should the retry limit be configurable per tenant?
+- [action] Add regression tests for the chunk retry path.
+
+## Suggested skills
+
+- /test-writer - Add regression tests for the chunk retry path.
+
+## Abandoned
+
+1. [tried] Exponential backoff in the HTTP client - it retried non-idempotent POSTs elsewhere in the app.
+2. [considered] Streaming the export over websockets - too large a change for the bug.
+3. [ignored] Safari download filename encoding - user's call.
+```
+
 ## Where each open item goes
 
-The agent collects open items from what it remembers, the session's record (its own messages, reviews, tracking files, leftovers) and the previous report's follow-ups, plus the problem of any carried Problem → Solution entry whose solution this session reverted or found not working (that solution moves to Abandoned `[tried]`); the full checklist is in [Step 4 of SKILL.md](SKILL.md#step-4---compose-the-report). Each one gets one place in the report, or is dropped:
+The agent collects open items from what it remembers, the session's record and the previous report ([full checklist](SKILL.md#step-4---compose-the-report)). Each one gets one place in the report, or is dropped:
 
 ```mermaid
 flowchart TD
@@ -58,7 +92,7 @@ flowchart TD
 
 Each run, the previous report's Follow-ups re-enter as open items, so whatever is done, rejected or obsolete leaves the report and it stays bounded across resumed sessions.
 
-Only you can mark something `[ignored]`, directly or through a rule you set: a review bar such as "fix blockers only", or a rule in the repo's instruction files. An agent that judges an item not worth doing tags it `[considered]` instead. Later runs never re-raise an `[ignored]` entry until you ask for that work again or change the rule; a new bug sharing its root cause only adds a question asking whether it reopens. See [Step 4 of SKILL.md](SKILL.md#step-4---compose-the-report).
+Only you can mark something `[ignored]`, directly or through a rule you set (such as "fix blockers only"); an agent's own rejection is `[considered]`. Later runs never re-raise an `[ignored]` entry until you ask for that work again or change the rule.
 
 ## Auto-activation
 
