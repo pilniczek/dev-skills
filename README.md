@@ -12,6 +12,10 @@ Audits the prose layer of a project (READMEs, SKILL.md, CLAUDE.md, AGENTS.md, te
 
 Merges two independent reviews of the same change - or wraps a single one - into one urgency-ordered list of blockers, separating real defects from shape opinions and from deliberate scope.
 
+### [pocket-branches](plugins/pocket-branches/README.md)
+
+Keeps feature branches pocket-sized for fast review: counts commits since the branch left its base, warns at 4-6, gates push and PR at 7+, and proposes folding or splitting the work. Plugin only (needs hooks).
+
 ### [subtract-first](skills/subtract-first/README.md)
 
 Forces the subtractive option to be considered before code is added: three searches (reuse, extend, subtract) run at implementation time, before a new file, abstraction or dependency appears.
@@ -34,6 +38,8 @@ Or vendor a single skill into your repo with [skills.sh](https://skills.sh):
 ```bash
 npx skills add https://github.com/pilniczek/dev-skills --skill docs-consistency-check
 ```
+
+pocket-branches installs as a plugin only: its hooks are skipped by skills.sh, so see its [README](plugins/pocket-branches/README.md#install).
 
 ## Contributing and conventions
 

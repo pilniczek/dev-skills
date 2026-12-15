@@ -40,6 +40,11 @@
       "skills": [
         "./skills/work-report"
       ]
+    },
+    {
+      "name": "pocket-branches",
+      "description": "Keeps feature branches pocket-sized for fast review: counts commits since the branch left its base, warns at 4-6, gates push and PR at 7+, and proposes folding or splitting the work.",
+      "source": "./plugins/pocket-branches"
     }
   ]
 }

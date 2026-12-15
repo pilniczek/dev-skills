@@ -10,6 +10,8 @@ Each skill is a self-contained folder under `skills/<name>/` holding three files
 - `README.md` (users): usage, install command, overview. Links into `SKILL.md`, never restates it.
 - `AGENTS.md` (maintainers): that skill's contract pins. Vendored as a side effect, so keep it to durable pins, not working notes.
 
+A skill that needs hooks or scripts to work is a plugin, not a skill, and lives in `plugins/<name>/` with the standard Claude Code plugin layout (`hooks/hooks.json`, `scripts/`, `skills/<skill>/SKILL.md` per skill, plus `README.md` and `AGENTS.md`). Its marketplace entry sets `"source": "./plugins/<name>"` and declares no components: Claude Code discovers them from the folder. Keeping plugins out of the root `skills/` keeps skills.sh from offering them without their hooks.
+
 The repo root holds collection-wide docs ([README.md](README.md) index, this file, [CONTRIBUTING.md](CONTRIBUTING.md)) and shared metadata ([package.json](package.json), [skills-lock.json](skills-lock.json), [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json)). No skill's authored content belongs at the root. Runtime artifacts are the exception: a skill's config or output lands at whatever repo root the skill runs in, this one included (`.docs-consistency-check-ignore`, `intentional-variations.md`, `WORK-REPORT.md`), as do the pre-release scan's local reports (`snyk-scan.json`, `snyk-scan-output.txt`). The report and the scan reports are gitignored, being per-session throwaways; the audit's ignore config and variations file are committed, because both encode standing decisions about this repo.
 
 Maintainer background - the reasoning behind a skill, options weighed and rejected, similar history - belongs in `docs/` at the root, not in a skill folder: a skill folder is vendored verbatim into every consumer's repo on install, and consumers have no use for our decision history. Create the directory when the first such note is written, and link it from the relevant skill's `AGENTS.md`.
@@ -62,5 +64,6 @@ Adopting versions later means adopting the automation that guarantees the bump: 
 
 - [docs-consistency-check](skills/docs-consistency-check/AGENTS.md)
 - [merge-reviews](skills/merge-reviews/AGENTS.md)
+- [pocket-branches](plugins/pocket-branches/AGENTS.md)
 - [subtract-first](skills/subtract-first/AGENTS.md)
 - [work-report](skills/work-report/AGENTS.md)
